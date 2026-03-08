@@ -18,6 +18,10 @@ async function dbConnection() {
   }
 }
 
+const authRoutes = require("./routes/authRoutes");
+
+app.use("/api", authRoutes);
+
 dbConnection();
 // Run Server
 app.listen(port, () => {
