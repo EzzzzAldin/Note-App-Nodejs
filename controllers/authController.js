@@ -7,7 +7,7 @@ const jwt = require("jsonwebtoken");
 
 const { registerSchema, loginSchema } = require("./validation/authValidation");
 
-const register = async (req, res) => {
+const register = async (req, res, next) => {
   try {
     const { error, value } = registerSchema.validate(req.body, {
       abortEarly: false,
@@ -19,34 +19,33 @@ const register = async (req, res) => {
         msg: error.details.map((err) => err.message),
       });
     }
-    // get Data
+
+    // Get Data From Value
     const { username, email, password } = value;
+    // User Found Or No
+    const existUser = await User.findOne({ email });
+    if (existUser) return res.status(400).json({ msg: "User Already Exist" });
 
-    //  Validate DB
-    const userExist = await User.findOne({ email });
-
-    if (userExist) return res.status(400).json({ msg: "User Already Exist" });
-
-    //   Hashing Password
+    if (!req.file)
+      return res.status(400).json({ msg: "Profile Image Required" });
+    // Hash Password
     const hashPassword = await bcrypt.hash(password, 10);
-
-    const user = await User.create({
+    // Insert Into DB
+    const newUser = await User.create({
       username,
       email,
       password: hashPassword,
+      profileImage: req.file.path,
     });
-
     // Response
     res.status(201).json({
-      msg: "Done Created Account",
+      msg: "Done Create Account",
     });
   } catch (error) {
-    res.status(500).json({
-      msg: "Server Error",
-    });
+    next(error);
   }
 };
-const login = async (req, res) => {
+const login = async (req, res, next) => {
   try {
     const { error, value } = loginSchema.validate(req.body, {
       abortEarly: false,
@@ -85,9 +84,7 @@ const login = async (req, res) => {
       token,
     });
   } catch (error) {
-    res.status(500).json({
-      msg: "Server Error",
-    });
+    next(error);
   }
 };
 

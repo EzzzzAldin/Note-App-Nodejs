@@ -4,7 +4,9 @@ const router = express.Router();
 
 const { register, login, logout } = require("../controllers/authController");
 
-router.post("/register", register);
+const uploadProfileImage = require("../Middleware/uploadImage");
+
+router.post("/register", uploadProfileImage, register);
 
 router.post("/login", login);
 

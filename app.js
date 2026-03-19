@@ -18,11 +18,20 @@ async function dbConnection() {
   }
 }
 
+// Routes
 const authRoutes = require("./routes/authRoutes");
+const noteRoutes = require("./routes/noteRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 app.use("/api", authRoutes);
+app.use("/api", noteRoutes);
+app.use("/api", userRoutes);
 
 dbConnection();
+
+const errorMiddleware = require("./Middleware/errorMiddleware");
+
+app.use(errorMiddleware);
 // Run Server
 app.listen(port, () => {
   console.log(`Server Is Running At Port ${port}`);
